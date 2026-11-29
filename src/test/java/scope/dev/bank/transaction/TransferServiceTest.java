@@ -33,7 +33,7 @@ public class TransferServiceTest {
         Account from = data.newAccount(alice, "100.00");
         Account to = data.newAccount(bob, "5.00");
 
-        transferService.transfer(alice.getId(), from.getAccountNumber(), to.getAccountNumber(), Money.of("40.00"));
+        transferService.transfer(alice.getId(), from.getAccountNumber(), to.getAccountNumber(), Money.of("40.00"), null);
 
         assertThat(data.balanceOf(from)).isEqualTo(Money.of("60.00"));
         assertThat(data.balanceOf(to)).isEqualTo(Money.of("45.00"));
@@ -49,7 +49,7 @@ public class TransferServiceTest {
         Account from = data.newAccount(alice, "10.00");
         Account to = data.newAccount(bob, "0.00");
 
-        assertThatThrownBy(() -> transferService.transfer(alice.getId(), from.getAccountNumber(), to.getAccountNumber(), Money.of("10.01")))
+        assertThatThrownBy(() -> transferService.transfer(alice.getId(), from.getAccountNumber(), to.getAccountNumber(), Money.of("10.01"), null))
                 .isInstanceOf(InsufficientFundsException.class);
 
         assertThat(data.balanceOf(from)).isEqualTo(Money.of("10.00"));
@@ -61,7 +61,7 @@ public class TransferServiceTest {
         User alice = data.newUser();
         Account from = data.newAccount(alice, "10.00");
 
-        assertThatThrownBy(() -> transferService.transfer(alice.getId(), from.getAccountNumber(), "999999999", Money.of("1.00")))
+        assertThatThrownBy(() -> transferService.transfer(alice.getId(), from.getAccountNumber(), "999999999", Money.of("1.00"), null))
                 .isInstanceOf(AccountNotFoundException.class);
 
         assertThat(data.balanceOf(from)).isEqualTo(Money.of("10.00"));
@@ -75,8 +75,8 @@ public class TransferServiceTest {
         Account malloryAccount = data.newAccount(mallory, "0.00");
 
         assertThatThrownBy(() -> transferService.transfer(
-                mallory.getId(), aliceAccount.getAccountNumber(), malloryAccount.getAccountNumber(),  Money.of("50.00")
-        )).isInstanceOf(AccountNotFoundException.class);
+                mallory.getId(), aliceAccount.getAccountNumber(), malloryAccount.getAccountNumber(),  Money.of("50.00"),
+                null)).isInstanceOf(AccountNotFoundException.class);
 
         assertThat(data.balanceOf(aliceAccount)).isEqualTo(Money.of("100.00"));
     }
@@ -87,7 +87,7 @@ public class TransferServiceTest {
         Account account = data.newAccount(alice, "10.00");
 
         assertThatThrownBy(() -> transferService.transfer(
-                alice.getId(), account.getAccountNumber(), account.getAccountNumber(), Money.of("1.00")
-        )).isInstanceOf(InvalidTransferException.class);
+                alice.getId(), account.getAccountNumber(), account.getAccountNumber(), Money.of("1.00"),
+                null)).isInstanceOf(InvalidTransferException.class);
     }
 }

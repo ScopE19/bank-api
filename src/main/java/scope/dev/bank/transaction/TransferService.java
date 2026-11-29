@@ -24,7 +24,7 @@ public class TransferService {
     }
 
     @Transactional
-    public MoneyTransaction transfer(UUID userId, String fromNumber, String toNumber, Money amount) {
+    public MoneyTransaction transfer(UUID userId, String fromNumber, String toNumber, Money amount, String idempotencyKey) {
 
         Map<String, Account> locked = lockInOrder(fromNumber, toNumber);
         Account source = locked.get(fromNumber);
@@ -33,12 +33,27 @@ public class TransferService {
         if (!source.isOwnedBy(userId)) {
             throw new AccountNotFoundException(fromNumber);
         }
+
+        if(idempotencyKey != null) {
+            Optional<MoneyTransaction> previous = transactions.findByInitiatedByAndIdempotencyKey(userId, idempotencyKey);
+            if(previous.isPresent()) {
+                MoneyTransaction tx = previous.get();
+                boolean sameRequest = source.getId().equals(tx.getSourceAccountId())
+                        && target.getId().equals(tx.getTargetAccountId())
+                        && amount.equals(tx.getAmount());
+                if (!sameRequest) {
+                    throw new IdempotencyKeyReuseException();
+                }
+                return tx;
+            }
+        }
+
         rules.forEach(rule -> rule.check(source, target, amount));
 
         source.withdraw(amount);
         target.deposit(amount);
 
-        return transactions.save(MoneyTransaction.transfer(source.getId(), target.getId(), amount, userId));
+        return transactions.save(MoneyTransaction.transfer(source.getId(), target.getId(), amount, userId, idempotencyKey));
     }
 
     private Map<String, Account> lockInOrder(String... accountNumbers) {
