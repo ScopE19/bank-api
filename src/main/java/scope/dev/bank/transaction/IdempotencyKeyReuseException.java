@@ -1,7 +1,9 @@
 package scope.dev.bank.transaction;
 
-public class IdempotencyKeyReuseException extends RuntimeException {
-  public IdempotencyKeyReuseException(String message) {
-    super(message);
-  }
+import scope.dev.bank.common.DomainException;
+
+public class IdempotencyKeyReuseException extends DomainException {
+    public IdempotencyKeyReuseException() {
+        super("Idempotency-Key was already used with a different request");
+    }
 }

@@ -11,6 +11,7 @@ import scope.dev.bank.account.AccountNotFoundException;
 import scope.dev.bank.account.InsufficientFundsException;
 import scope.dev.bank.account.InvalidAmountException;
 import scope.dev.bank.auth.InvalidCredentialsException;
+import scope.dev.bank.transaction.IdempotencyKeyReuseException;
 import scope.dev.bank.transaction.InvalidTransferException;
 import scope.dev.bank.user.DuplicateEmailException;
 
@@ -27,6 +28,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InsufficientFundsException.class)
     ProblemDetail insufficientFunds(InsufficientFundsException ex) {
         return problem(HttpStatusCode.valueOf(422), "Insufficient funds", ex.getMessage());
+    }
+
+    @ExceptionHandler(IdempotencyKeyReuseException.class)
+    ProblemDetail IdempotencyKeyReuse(IdempotencyKeyReuseException ex) {
+        return problem(HttpStatusCode.valueOf(422), "IdempotencyKeyReuse", ex.getMessage());
     }
 
 

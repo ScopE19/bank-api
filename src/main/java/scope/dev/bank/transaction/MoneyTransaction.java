@@ -33,6 +33,11 @@ public class MoneyTransaction {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "idempotency_key", updatable = false)
+    private String idempotencyKey;
+
+    public String getIdempotencyKey() {return idempotencyKey;}
+
     protected MoneyTransaction() {
     }
 
@@ -57,6 +62,12 @@ public class MoneyTransaction {
 
     public static MoneyTransaction transfer(UUID sourceId, UUID targetId, Money amount, UUID initiatedBy) {
         return new MoneyTransaction(TransactionType.TRANSFER, sourceId, targetId, amount, initiatedBy);
+    }
+
+    public static MoneyTransaction transfer(UUID sourceId, UUID targetId, Money amount, UUID initiatedBy, String idempotencyKey) {
+        MoneyTransaction tx = new MoneyTransaction(TransactionType.TRANSFER, sourceId, targetId, amount, initiatedBy);
+        tx.idempotencyKey = idempotencyKey;
+        return tx;
     }
 
     public UUID getId() { return id; }
