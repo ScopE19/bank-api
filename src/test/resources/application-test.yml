@@ -4,6 +4,6 @@ spring:
   datasource:
     password: unused-testcontainers-provides-the-connection
 
-  app:
-    jwt:
-      secret: test-only-secret-that-is-at-least-32-characters-long
+app:
+  jwt:
+    secret: test-only-secret-that-is-at-least-32-characters-long
