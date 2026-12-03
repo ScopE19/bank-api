@@ -25,3 +25,5 @@ app:
     secret: ${JWT_SECRET}
     issuer: bank-api
     access-token-ttl: 15m
+  cors:
+    allowed-origins: http://localhost:5173
